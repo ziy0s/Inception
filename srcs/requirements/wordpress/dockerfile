@@ -1,0 +1,11 @@
+FROM debian:bookworm-slim
+
+RUN apt update -y
+
+RUN apt install php-fpm php-mysql -y
+
+RUN apt install curl -y
+
+COPY --chmod=777 ./entrypoint.sh /entrypoint.sh
+
+ENTRYPOINT [ "/entrypoint.sh" ]

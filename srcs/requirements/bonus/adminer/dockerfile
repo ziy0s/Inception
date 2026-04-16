@@ -1,0 +1,11 @@
+FROM alpine:latest
+
+RUN apk add --no-cache php82 php82-pdo_mysql php82-session php82-openssl curl && \
+    mkdir -p /var/www/html && \
+    curl -L https://github.com/vrana/adminer/releases/download/v4.8.1/adminer-4.8.1.php \
+    -o /var/www/html/index.php && \
+    rm -rf /var/cache/apk/*
+
+EXPOSE 8888
+
+ENTRYPOINT ["php82", "-S", "0.0.0.0:8888", "-t", "/var/www/html"]

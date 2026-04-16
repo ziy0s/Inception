@@ -1,0 +1,10 @@
+FROM alpine:latest
+
+RUN apk update && apk add --no-cache wget libc6-compat
+
+RUN wget https://github.com/google/cadvisor/releases/download/v0.49.1/cadvisor-v0.49.1-linux-amd64 -O /usr/bin/cadvisor && \
+    chmod +x /usr/bin/cadvisor
+
+EXPOSE 8080
+
+ENTRYPOINT ["/usr/bin/cadvisor", "-logtostderr"]

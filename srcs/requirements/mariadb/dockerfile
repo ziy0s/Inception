@@ -1,0 +1,10 @@
+FROM debian:bookworm-slim
+
+RUN apt-get update -y && apt-get install mariadb-server -y
+
+WORKDIR /var/lib/mysql/
+
+COPY --chmod=777 ./run.sh /
+
+
+ENTRYPOINT ["/run.sh"]

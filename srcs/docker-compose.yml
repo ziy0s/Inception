@@ -1,0 +1,132 @@
+volumes:
+  wordpress:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/zaissi/data/wordpress
+      o: bind
+  db:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/zaissi/data/db
+      o: bind
+  # bonus
+  adminer:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/zaissi/data/adminer/
+      o: bind
+
+services:
+  wordpress:
+    image: wordpress:v1
+    container_name: wordpress
+    build: ./requirements/wordpress/
+    networks:
+      - inception
+    volumes:
+      - wordpress:/var/www/html:rw
+    depends_on:
+      - mariadb
+      - redis
+    env_file:
+      - .env
+    restart: always
+  
+  nginx:
+    image: nginx:v1
+    container_name: nginx
+    build: ./requirements/nginx/
+    ports:
+      - "443:443"
+    networks:
+      - inception
+    volumes:
+      - wordpress:/var/www/html:ro
+    restart: always
+    depends_on:
+      - wordpress
+  
+  mariadb:
+    image: mariadb:v1
+    container_name: mariadb
+    build: ./requirements/mariadb/
+    networks:
+      - inception
+    volumes:
+      - db:/var/lib/mysql
+    env_file:
+      - .env
+    restart: always
+
+    # Bonus
+
+  redis:
+    image: redis:v1
+    container_name: redis
+    build: ./requirements/bonus/redis/
+    networks:
+      - inception
+    env_file:
+      - .env
+    restart: always
+
+  ftp:
+    image: ftp:v1
+    container_name: ftp
+    build: ./requirements/bonus/ftp/
+    networks:
+      - inception
+    env_file:
+      - .env
+    restart: always
+    volumes:
+      - wordpress:/var/www/html:rw
+    ports:
+      - "21:21"
+      - "30000-30100:30000-30100"
+
+  adminer:
+    image: adminer:v1
+    container_name: adminer
+    build: ./requirements/bonus/adminer/
+    networks:
+      - inception
+    restart: always
+    volumes:
+      - adminer:/var/www/html:rw
+    ports:
+      - "8888:8888"
+
+  nodejs:
+    image: nodejs:v1
+    container_name: nodejs
+    build:  ./requirements/bonus/nodejs/
+    networks:
+      - inception
+    restart: always
+    ports:
+      - "3000:3000"
+
+  cAdvisor:
+    image: cadvisor:v1
+    container_name: cAdvisor
+    build: ./requirements/bonus/cAdvisor
+    networks:
+      - inception
+    restart: always
+    ports:
+      - "8080:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    privileged: true
+
+networks:
+  inception:
+    driver: bridge
